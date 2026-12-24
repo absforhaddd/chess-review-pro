@@ -1,0 +1,49 @@
+name: Auto Unzip Chess Review Pro
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'chess-review-pro-v1.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip-and-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip chess-review-pro-v1.zip and remove ZIP
+        run: |
+          if [ ! -f "chess-review-pro-v1.zip" ]; then
+            echo "No chess-review-pro-v1.zip found. Skipping."
+            exit 0
+          fi
+          rm -rf /tmp/crp_extract
+          mkdir -p /tmp/crp_extract
+          unzip -q -o chess-review-pro-v1.zip -d /tmp/crp_extract
+          if [ -d "/tmp/crp_extract/chess-review-pro" ]; then
+            SRC="/tmp/crp_extract/chess-review-pro"
+          else
+            SRC="/tmp/crp_extract"
+          fi
+          rm -rf "$SRC/.github"
+          cp -r "$SRC"/. .
+          rm -f chess-review-pro-v1.zip
+          rm -rf /tmp/crp_extract
+
+      - name: Commit unpacked files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No file changes to commit."
+          else
+            git commit -m "Auto-unpack chess-review-pro-v1.zip"
+            git push
+          fi
