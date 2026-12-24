@@ -1,0 +1,8 @@
+Custom chess sound effects curated by Forhad for Train and Grow Chess:
+- move.mp3 (piece-move.mp3)
+- capture.mp3
+- castle.mp3
+- check.mp3 (check-sound.mp3)
+- promote.mp3 (promotion.mp3)
+- illegal.mp3
+- game_end.mp3 (game-end-sound-win-or-lose-same.mp3)

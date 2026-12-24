@@ -1,0 +1,5 @@
+Stockfish 19.0.1 (Lite Single-Threaded WebAssembly Build with embedded SFNNv16 NNUE)
+License: GNU General Public License v3.0 (see LICENSE-GPL3.txt)
+npm package: stockfish@19.0.1 (https://www.npmjs.com/package/stockfish)
+Upstream WASM wrapper: https://github.com/nmrugg/stockfish.js
+Upstream Stockfish engine: https://github.com/official-stockfish/Stockfish

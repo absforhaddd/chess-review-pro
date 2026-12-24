@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#262421" />
+  <title>Chess Review Pro · Local Stockfish 19 Lite PGN Review</title>
+  <link rel="stylesheet" href="css/review.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-home" class="btn btn-sm hidden" type="button" aria-label="Home">Home</button>
+        <button id="btn-report-top" class="btn btn-sm hidden" type="button" aria-label="Report">Report</button>
+        <span id="brand-header" class="brand-title"><span class="brand-dot"></span>Chess Review Pro</span>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-eval-toggle" class="btn btn-sm hidden" type="button">Eval: ON</button>
+        <button id="btn-settings" class="btn btn-sm" type="button" aria-label="Settings">Settings</button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: Home / PGN Input -->
+    <main id="view-home" class="view">
+      <section class="card">
+        <p class="section-label">Paste Chess.com or Lichess PGN</p>
+        <textarea
+          id="pgn-input"
+          class="pgn-textarea"
+          placeholder="[White &quot;Player1&quot;]&#10;[Black &quot;Player2&quot;]&#10;1. e4 e5 2. Nf3 Nc6 ..."
+          spellcheck="false"
+        ></textarea>
+        <div id="home-error" class="error-banner hidden" style="margin-top: 8px;"></div>
+        <div class="row-actions" style="margin-top: 10px;">
+          <button id="btn-load-sample" class="btn btn-sm" type="button">Load 67-Move Benchmark</button>
+          <button id="btn-clear-pgn" class="btn btn-sm" type="button">Clear</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <p class="section-label">Analysis Depth (100% Local Stockfish 19 Lite)</p>
+        <div id="mode-selector" class="mode-grid">
+          <button class="mode-btn" data-mode="fast" type="button">
+            <span class="m-name">Fast</span>
+            <span class="m-sub">Depth 12</span>
+          </button>
+          <button class="mode-btn active" data-mode="balanced" type="button">
+            <span class="m-name">Balanced</span>
+            <span class="m-sub">Depth 14</span>
+          </button>
+          <button class="mode-btn" data-mode="deep" type="button">
+            <span class="m-name">Deep</span>
+            <span class="m-sub">Depth 16</span>
+          </button>
+        </div>
+        <button id="btn-analyze" class="btn btn-primary btn-full" type="button" style="margin-top: 12px;">
+          Analyze Game
+        </button>
+      </section>
+
+      <section id="history-card" class="card hidden">
+        <p class="section-label">Saved Reviews (On Device · IndexedDB)</p>
+        <div id="history-list" class="history-list"></div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: Analyzing Progress -->
+    <section id="view-analyzing" class="view hidden">
+      <div class="card progress-wrap">
+        <div id="progress-pct" class="progress-pct">0%</div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="progress-sub" class="progress-sub">Warming up local Stockfish 19 Lite...</div>
+        <button id="btn-cancel-analysis" class="btn btn-danger" type="button" style="margin-top: 8px;">
+          Cancel Analysis
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Summary Scorecard -->
+    <section id="view-summary" class="view hidden">
+      <div class="card eval-graph-card">
+        <svg id="summary-eval-graph" class="eval-graph-svg" viewBox="0 0 300 76" preserveAspectRatio="none"></svg>
+        <div id="summary-opening-line" style="font-size: 12.5px; color: var(--text-muted); margin-top: 6px; text-align: center;"></div>
+      </div>
+
+      <div class="card">
+        <div class="scorecard-grid">
+          <div class="player-head">
+            <div id="sum-white-av" class="player-avatar white-av"></div>
+            <div id="sum-white-name" class="player-name">White</div>
+            <div id="sum-white-elo" class="player-elo"></div>
+            <div id="sum-white-acc" class="acc-pill white-pill">0.0</div>
+          </div>
+          <div style="text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted);">
+            Accuracy
+          </div>
+          <div class="player-head">
+            <div id="sum-black-av" class="player-avatar black-av"></div>
+            <div id="sum-black-name" class="player-name">Black</div>
+            <div id="sum-black-elo" class="player-elo"></div>
+            <div id="sum-black-acc" class="acc-pill black-pill">0.0</div>
+          </div>
+        </div>
+
+        <div id="summary-cat-rows" class="cat-rows"></div>
+
+        <div class="rating-row">
+          <span style="font-size: 13px; font-weight: 700;">Game Rating</span>
+          <div id="sum-white-rating" class="rating-pill white-pill">-</div>
+          <div id="sum-black-rating" class="rating-pill black-pill">-</div>
+        </div>
+
+        <div class="phase-rows">
+          <div class="phase-row">
+            <span>Opening</span>
+            <span id="phase-w-opening">-</span>
+            <span id="phase-b-opening">-</span>
+          </div>
+          <div class="phase-row">
+            <span>Middlegame</span>
+            <span id="phase-w-middlegame">-</span>
+            <span id="phase-b-middlegame">-</span>
+          </div>
+          <div class="phase-row">
+            <span>Endgame</span>
+            <span id="phase-w-endgame">-</span>
+            <span id="phase-b-endgame">-</span>
+          </div>
+        </div>
+
+        <div id="summary-engine-meta" style="font-size: 11.5px; color: var(--text-muted); text-align: center; margin-top: 10px;"></div>
+      </div>
+
+      <div class="row-actions">
+        <button id="btn-flip-preview" class="btn" type="button" style="flex: 1;">View: White</button>
+        <button id="btn-copy-json" class="btn" type="button" style="flex: 1;">Copy JSON</button>
+      </div>
+
+      <button id="btn-start-review" class="btn btn-primary btn-full" type="button">
+        Start Review
+      </button>
+    </section>
+
+    <!-- VIEW 4: Interactive Board Review -->
+    <section id="view-review" class="view review-view hidden">
+      <div class="coach-card">
+        <div id="coach-badge" class="coach-badge" style="background: #81b64c;">★</div>
+        <div class="coach-body">
+          <div class="coach-head">
+            <div id="coach-title" class="coach-title">Starting Position</div>
+            <div id="coach-eval" class="coach-eval">+0.2</div>
+          </div>
+          <div id="coach-text" class="coach-text">Tap Next to step through your reviewed moves.</div>
+        </div>
+      </div>
+
+      <!-- Top Player Bar -->
+      <div class="board-player-bar">
+        <div class="bp-left">
+          <div id="top-player-pawn" class="bp-pawn"></div>
+          <span id="top-player-name" class="bp-name">Black</span>
+        </div>
+        <div id="top-player-cap" class="bp-captured"></div>
+      </div>
+
+      <!-- Eval Bar + 8x8 Board -->
+      <div class="board-stage">
+        <div id="eval-bar" class="eval-bar">
+          <div id="eval-fill" class="eval-fill"></div>
+          <span id="eval-lbl-top" class="eval-lbl eval-lbl-top"></span>
+          <span id="eval-lbl-bot" class="eval-lbl eval-lbl-bot"></span>
+        </div>
+        <div class="board-wrap" id="board-wrap">
+          <div id="chess-board" class="chess-board"></div>
+          <svg id="board-overlay" class="board-overlay" viewBox="0 0 100 100"></svg>
+        </div>
+      </div>
+
+      <!-- Bottom Player Bar -->
+      <div class="board-player-bar">
+        <div class="bp-left">
+          <div id="bot-player-pawn" class="bp-pawn"></div>
+          <span id="bot-player-name" class="bp-name">White</span>
+        </div>
+        <div id="bot-player-cap" class="bp-captured"></div>
+      </div>
+
+      <!-- Horizontal Move Strip -->
+      <div id="move-strip" class="move-strip"></div>
+
+      <!-- Bottom Controls -->
+      <div class="review-controls">
+        <button id="btn-flip" class="ctrl-btn" type="button">Flip</button>
+        <button id="btn-sound" class="ctrl-btn" type="button">Sound</button>
+        <button id="btn-prev" class="ctrl-btn" type="button" aria-label="Previous move">&lt; Prev</button>
+        <button id="btn-reset" class="ctrl-btn" type="button">Start</button>
+        <button id="btn-next" class="ctrl-btn primary" type="button" aria-label="Next move">Next &gt;</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="modal-card">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <strong>Settings</strong>
+        <button id="btn-close-settings" class="btn btn-sm" type="button">Close</button>
+      </div>
+      <label class="setting-row">
+        <span>Wooden Chess Sounds</span>
+        <input id="opt-sound" type="checkbox" checked />
+      </label>
+      <label class="setting-row">
+        <span>Show Eval Bar</span>
+        <input id="opt-eval" type="checkbox" checked />
+      </label>
+      <label class="setting-row">
+        <span>Show Best-Move Arrow</span>
+        <input id="opt-arrows" type="checkbox" checked />
+      </label>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Local Scripts Only (Zero External CDNs) -->
+  <script src="js/vendor/chess.js"></script>
+  <script src="js/pieces.js"></script>
+  <script src="js/sounds.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/classifier.js"></script>
+  <script src="js/rating.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
